@@ -64,6 +64,18 @@ struct SafeControlsView: View {
             }
 
             Section {
+                NavigationLink {
+                    SystemFeaturesView()
+                } label: {
+                    Label("Системные функции", systemImage: "switch.2")
+                }
+            } header: {
+                Text("Модификации")
+            } footer: {
+                Text("Совместимость проверяется для iOS 26.3. Функции, требующие недоступного системного доступа, не запускаются.")
+            }
+
+            Section {
                 Toggle("Автовоспроизведение видео", isOn: $autoplay)
                 Toggle("Тактильный отклик", isOn: $haptics)
                 Toggle("Подсказки в приложении", isOn: $showHints)
