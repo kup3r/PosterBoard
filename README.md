@@ -14,6 +14,7 @@ A SwiftUI iOS app for importing, previewing, organizing, and exporting animated 
 - Personal imported-video library
 - Optional public Supabase catalog read
 - Local Card Studio with editable bank/card labels and six saved color themes
+- PosterBoard tab for importing, locally storing, sharing, and inspecting ZIP-based `.tendies` packages with ZIPFoundation
 
 ## Build locally
 
@@ -37,7 +38,7 @@ xcodebuild -project WallMotion.xcodeproj -scheme WallMotion \
 
 ## GitHub Actions
 
-The workflow builds for iOS Simulator and uploads a simulator app artifact. It does not produce an installable iPhone IPA.
+The workflow builds for iOS Simulator and physical iOS devices. It packages and validates an unsigned `WallMotion-unsigned.ipa` artifact for signing with KSign.
 
 ## Supabase
 
@@ -76,3 +77,10 @@ Each item explains whether it is a native Settings option, depends on device har
 The official Nugget README currently lists its MobileGestalt tweaks only through iOS 26.1 and explicitly says MobileGestalt and AI Enabler tweaks are unsupported on iOS 26.2+. It lists BookRestore support through iOS 26.1. Therefore this app does not attempt those restore-based modifications on iOS 26.3. See https://github.com/leminlimez/Nugget#readme.
 
 The feature catalog is an information and safe-settings guide, not a restore exploit. It does not connect to a computer, alter protected system files, or promise device-wide rollback. WallMotion's backup and rollback remain limited to WallMotion preferences.
+
+
+## PosterBoard package import
+
+The PosterBoard tab accepts a local `.tendies` file, opens its ZIP archive without extracting untrusted paths, lists the archive entries, and stores the package in the app's Documents directory. The imported package can be shared or removed from inside WallMotion.
+
+**This is package import and inspection only. It does not install a wallpaper into iOS.** Direct installation requires access to the protected PosterBoard container. Projects such as [Placard](https://github.com/frs0n/placard) use undocumented iOS behavior for that operation and explicitly warn that compatibility can change and system wallpaper data can be affected. WallMotion does not include that system-container access or claim successful installation. Test the import screen with a trusted `.tendies` file first; do not treat an archive-open success as proof that its descriptors are compatible with iOS 26.3.
