@@ -83,28 +83,38 @@ struct ContentView: View {
             .tabItem { Label("Catalog", systemImage: "square.grid.2x2") }
 
             NavigationStack {
-                ContentUnavailableView(
-                    "Community feed is not connected yet",
-                    systemImage: "person.3",
-                    description: Text("The catalog works locally and can load public Supabase wallpapers. Publishing, accounts, likes and comments need the backend setup.")
-                )
-                .navigationTitle("Community")
+                List {
+                    Section("Imported videos") {
+                        ForEach(wallpapers.filter { $0.mediaURL?.isFileURL == true }) { wallpaper in
+                            NavigationLink(value: wallpaper) {
+                                Label(wallpaper.title, systemImage: "play.rectangle")
+                            }
+                        }
+                        if wallpapers.allSatisfy({ $0.mediaURL?.isFileURL != true }) {
+                            Text("Videos you import will appear here.")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .navigationTitle("My wallpapers")
+                .navigationDestination(for: Wallpaper.self) { wallpaper in
+                    WallpaperDetailView(wallpaper: wallpaper)
+                }
             }
-            .tabItem { Label("Community", systemImage: "person.3") }
+            .tabItem { Label("Library", systemImage: "play.rectangle.on.rectangle") }
 
             NavigationStack {
                 List {
-                    Section("Your library") {
-                        Text("\(wallpapers.filter { $0.mediaURL?.isFileURL == true }.count) imported videos")
-                    }
                     Section("About") {
                         LabeledContent("App", value: "WallMotion")
                         LabeledContent("Version", value: "0.1.0")
+                        Text("Import, preview, and save videos to Photos.")
+                            .foregroundStyle(.secondary)
                     }
                 }
-                .navigationTitle("Profile")
+                .navigationTitle("Settings")
             }
-            .tabItem { Label("Profile", systemImage: "person.crop.circle") }
+            .tabItem { Label("Settings", systemImage: "gearshape") }
         }
     }
 
