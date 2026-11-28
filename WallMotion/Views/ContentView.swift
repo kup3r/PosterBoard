@@ -104,17 +104,9 @@ struct ContentView: View {
             .tabItem { Label("Library", systemImage: "play.rectangle.on.rectangle") }
 
             NavigationStack {
-                List {
-                    Section("About") {
-                        LabeledContent("App", value: "WallMotion")
-                        LabeledContent("Version", value: "0.1.0")
-                        Text("Import, preview, and save videos to Photos.")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .navigationTitle("Settings")
+                SafeControlsView()
             }
-            .tabItem { Label("Settings", systemImage: "gearshape") }
+            .tabItem { Label("Controls", systemImage: "slider.horizontal.3") }
         }
     }
 
