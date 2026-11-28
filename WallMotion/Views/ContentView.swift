@@ -104,19 +104,33 @@ struct ContentView: View {
             .tabItem { Label("Library", systemImage: "play.rectangle.on.rectangle") }
 
             NavigationStack {
-                WalletCardStudioView()
+                ConverterView()
             }
-            .tabItem { Label("Card Studio", systemImage: "creditcard") }
+            .tabItem { Label("Convert", systemImage: "arrow.trianglehead.2.clockwise") }
 
             NavigationStack {
-                PosterBoardView()
+                List {
+                    Section("Tools") {
+                        NavigationLink {
+                            WalletCardStudioView()
+                        } label: {
+                            Label("Card Studio", systemImage: "creditcard")
+                        }
+                        NavigationLink {
+                            PosterBoardView()
+                        } label: {
+                            Label("PosterBoard manager", systemImage: "sparkles.rectangle.stack")
+                        }
+                        NavigationLink {
+                            SafeControlsView()
+                        } label: {
+                            Label("System controls", systemImage: "slider.horizontal.3")
+                        }
+                    }
+                }
+                .navigationTitle("More")
             }
-            .tabItem { Label("PosterBoard", systemImage: "sparkles.rectangle.stack") }
-
-            NavigationStack {
-                SafeControlsView()
-            }
-            .tabItem { Label("Controls", systemImage: "slider.horizontal.3") }
+            .tabItem { Label("More", systemImage: "ellipsis") }
         }
         .background(Color(uiColor: .systemBackground).ignoresSafeArea())
     }
