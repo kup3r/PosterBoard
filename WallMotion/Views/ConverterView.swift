@@ -1,5 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import PhotosUI
 
 struct ConverterView: View {
     @State private var sourceURL: URL?
@@ -8,6 +9,7 @@ struct ConverterView: View {
     @State private var frameCount = 0
     @State private var duration = 0.0
     @State private var isChoosing = false
+    @State private var selectedPhotoVideo: PhotosPickerItem?
     @State private var isConverting = false
     @State private var errorMessage: String?
     @State private var statusMessage: String?
@@ -17,7 +19,7 @@ struct ConverterView: View {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Video → .tendies")
-                        .font(.largeTitle.bold())
+                        .font(.title.bold())
                     Text("Выбери обычное видео или GIF — WallMotion соберёт пакет PosterBoard.")
                         .font(.body)
                         .foregroundStyle(.secondary)
@@ -31,10 +33,16 @@ struct ConverterView: View {
                         .font(.headline)
                         .multilineTextAlignment(.center)
                         .lineLimit(3)
+                    PhotosPicker(selection: $selectedPhotoVideo, matching: .videos) {
+                        Label("Выбрать видео из Фото", systemImage: "photo.on.rectangle")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+
                     Button {
                         isChoosing = true
                     } label: {
-                        Label(sourceURL == nil ? "Выбрать видео или GIF" : "Выбрать другой файл", systemImage: "folder")
+                        Label("Выбрать видео или GIF в Файлах", systemImage: "folder")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
@@ -110,6 +118,10 @@ struct ConverterView: View {
             allowsMultipleSelection: false,
             onCompletion: importSource
         )
+        .onChange(of: selectedPhotoVideo) { _, item in
+            guard let item else { return }
+            Task { await importPhotoVideo(item) }
+        }
         .alert("Не удалось преобразовать файл", isPresented: Binding(
             get: { errorMessage != nil },
             set: { if !$0 { errorMessage = nil } }
@@ -140,6 +152,26 @@ struct ConverterView: View {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    @MainActor
+    private func importPhotoVideo(_ item: PhotosPickerItem) async {
+        do {
+            guard let data = try await item.loadTransferable(type: Data.self), !data.isEmpty else {
+                throw PosterBoardGeneratorError.invalidMedia
+            }
+            let destination = FileManager.default.temporaryDirectory
+                .appending(path: "WallMotion-Photos-\(UUID().uuidString).mov")
+            try data.write(to: destination, options: .atomic)
+            if let old = sourceURL { try? FileManager.default.removeItem(at: old) }
+            sourceURL = destination
+            sourceName = "Видео из Фото"
+            outputURL = nil
+            statusMessage = "Видео выбрано. Теперь нажми «Преобразовать в .tendies»."
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+        selectedPhotoVideo = nil
     }
 
     private func convert() {
