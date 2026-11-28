@@ -109,6 +109,11 @@ struct ContentView: View {
             .tabItem { Label("Card Studio", systemImage: "creditcard") }
 
             NavigationStack {
+                PosterBoardView()
+            }
+            .tabItem { Label("PosterBoard", systemImage: "sparkles.rectangle.stack") }
+
+            NavigationStack {
                 SafeControlsView()
             }
             .tabItem { Label("Controls", systemImage: "slider.horizontal.3") }
