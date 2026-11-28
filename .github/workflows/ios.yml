@@ -51,6 +51,16 @@ jobs:
             -derivedDataPath build-device \
             CODE_SIGNING_ALLOWED=NO \
             build
+      - name: Package unsigned IPA for KSign
+        run: |
+          mkdir -p Payload
+          cp -R build-device/Build/Products/Debug-iphoneos/WallMotion.app Payload/
+          /usr/bin/ditto -c -k --sequesterRsrc Payload WallMotion-unsigned.ipa
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: WallMotion-unsigned-IPA
+          path: WallMotion-unsigned.ipa
       - name: Upload unsigned device app
         uses: actions/upload-artifact@v4
         with:
