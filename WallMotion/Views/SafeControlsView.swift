@@ -86,18 +86,6 @@ struct SafeControlsView: View {
                 Text("Эти переключатели влияют только на интерфейс и поведение WallMotion.")
             }
 
-            Section {
-                unavailableRow("Dynamic Island", detail: "Недоступно без системных привилегий")
-                unavailableRow("Модель и идентификатор устройства", detail: "iOS не разрешает сторонним приложениям менять MobileGestalt")
-                unavailableRow("Подмена версии iOS", detail: "Не поддерживается публичным API")
-                unavailableRow("Apple Intelligence и Siri AI", detail: "Нельзя включать или подменять системные функции из приложения")
-                unavailableRow("Экспериментальные режимы iPadOS", detail: "Нет публичного API для изменения системного режима")
-            } header: {
-                Text("Системные функции")
-            } footer: {
-                Text("На iOS 26.3 без jailbreak приложение не может безопасно менять MobileGestalt или системные параметры. Эти пункты намеренно заблокированы: они не будут имитировать успешное применение.")
-            }
-
             Section("Безопасность") {
                 Label("Нет записи в системные разделы", systemImage: "lock.shield")
                 Label("Нет приватных API и jailbreak-эксплойтов", systemImage: "checkmark.shield")
