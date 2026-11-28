@@ -54,3 +54,22 @@ The Controls tab manages WallMotion's own preferences only. It can save a local 
 On a standard iPhone running iOS 26.3 without jailbreak, third-party apps cannot use public APIs to modify MobileGestalt, spoof the device model or iOS version, change Dynamic Island system behavior, or enable/replace Apple Intelligence and Siri system features. Those controls are visibly locked rather than pretending to work. This project intentionally avoids private APIs, jailbreak exploits, and writes to protected system areas.
 
 The rollback is scoped to WallMotion's four app preferences; it is not a device restore point and cannot undo changes made by other apps or iOS.
+
+
+## System features catalog (0.3.0)
+
+The Controls tab now includes a System Features catalog for:
+- Always-On Display and AOD brightness
+- 80% charge limit and Tap to Wake
+- Boot sound and Collision SOS
+- Stage Manager and Apple Pencil settings
+- Action Button settings
+- Reduce Motion / wallpaper parallax
+
+Each item explains whether it is a native Settings option, depends on device hardware, or requires a protected system modification. The app does not display fake apply switches. For native settings, it provides manual navigation guidance; hardware-dependent features remain conditional.
+
+### iOS 26.3 compatibility
+
+The official Nugget README currently lists its MobileGestalt tweaks only through iOS 26.1 and explicitly says MobileGestalt and AI Enabler tweaks are unsupported on iOS 26.2+. It lists BookRestore support through iOS 26.1. Therefore this app does not attempt those restore-based modifications on iOS 26.3. See https://github.com/leminlimez/Nugget#readme.
+
+The feature catalog is an information and safe-settings guide, not a restore exploit. It does not connect to a computer, alter protected system files, or promise device-wide rollback. WallMotion's backup and rollback remain limited to WallMotion preferences.
