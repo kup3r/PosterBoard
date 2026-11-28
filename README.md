@@ -13,6 +13,7 @@ A SwiftUI iOS app for importing, previewing, organizing, and exporting animated 
 - Save the original video to Photos and share it
 - Personal imported-video library
 - Optional public Supabase catalog read
+- Local Card Studio with editable bank/card labels and six saved color themes
 
 ## Build locally
 
@@ -46,6 +47,9 @@ The optional public catalog uses `SUPABASE_URL` and `SUPABASE_ANON_KEY` Info.pli
 
 WallMotion can play animated videos inside the app and save the original video to Photos. iOS does not provide a public API for a third-party app to set an arbitrary MP4 or GIF directly as a moving Lock Screen wallpaper. Saving an MP4 to Photos does not convert it into a Live Photo. To set motion on the Lock Screen, the media must already be a valid Live Photo and the installed iOS version must support Live Photo wallpapers. This project does not use private APIs or claim to bypass that restriction.
 
+## Wallet card design limitation
+
+Card Studio creates and stores a local visual concept only. It does not edit an existing Apple Pay payment card, change its artwork in Wallet, access card credentials, or affect payment behavior. Public PassKit APIs let apps work with Wallet passes, but provisioning payment cards requires issuer-authorized entitlements and issuer participation. Apple does not expose a public third-party API for replacing the artwork of an already-provisioned payment card. The editor deliberately avoids private Wallet files and payment-system modifications.
 
 ## Safe controls and rollback (0.2.0)
 
@@ -54,7 +58,6 @@ The Controls tab manages WallMotion's own preferences only. It can save a local 
 On a standard iPhone running iOS 26.3 without jailbreak, third-party apps cannot use public APIs to modify MobileGestalt, spoof the device model or iOS version, change Dynamic Island system behavior, or enable/replace Apple Intelligence and Siri system features. Those controls are visibly locked rather than pretending to work. This project intentionally avoids private APIs, jailbreak exploits, and writes to protected system areas.
 
 The rollback is scoped to WallMotion's four app preferences; it is not a device restore point and cannot undo changes made by other apps or iOS.
-
 
 ## System features catalog (0.3.0)
 
