@@ -15,4 +15,5 @@ targets:
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Choose video wallpapers to preview and share."
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Choose videos to preview as animated wallpapers."
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Save selected wallpaper videos to your Photos library."
