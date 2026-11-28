@@ -110,6 +110,8 @@ struct ConverterView: View {
             .frame(maxWidth: 600)
             .frame(maxWidth: .infinity)
         }
+        .safeAreaPadding(.bottom, 24)
+        .scrollBounceBehavior(.basedOnSize)
         .navigationTitle("Конвертер")
         .navigationBarTitleDisplayMode(.inline)
         .fileImporter(
