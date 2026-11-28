@@ -62,7 +62,7 @@ jobs:
           cp -R "$APP_PATH" Payload/
           /usr/bin/zip -qry WallMotion-unsigned.ipa Payload
           unzip -t WallMotion-unsigned.ipa
-          unzip -l WallMotion-unsigned.ipa | grep -E 'Payload/WallMotion.app/(Info.plist|'
+          unzip -Z1 WallMotion-unsigned.ipa | grep -q '^Payload/WallMotion.app/Info.plist$'
           echo "IPA structure validated. Executable: $EXECUTABLE"
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
