@@ -1,15 +1,18 @@
 # WallMotion
 
-SwiftUI starter for an animated-wallpaper discovery app.
+A SwiftUI iOS app for importing, previewing, organizing, and exporting animated video wallpapers.
 
-## What's included
+## Current features
 
-- iOS 17+ SwiftUI app scaffold
+- iOS 17+ SwiftUI app
 - Discover catalog with Recommended / Trending / Newest sorting
-- Search by wallpaper title, category, and tags
-- Video import from Photos and system share/export
-- Basic Supabase REST read integration with sample-data fallback
-- Supabase SQL schema and a GitHub Actions simulator build
+- Search by title, category, and tags
+- Import videos from the iPhone Photos library
+- Save imported video files in the app's Documents folder
+- Full-screen video playback in the wallpaper detail screen
+- Save the original video to Photos and share it
+- Personal imported-video library
+- Optional public Supabase catalog read
 
 ## Build locally
 
@@ -24,7 +27,7 @@ xcodegen generate
 open WallMotion.xcodeproj
 ```
 
-You can also build from Terminal:
+Or build for the simulator:
 
 ```bash
 xcodebuild -project WallMotion.xcodeproj -scheme WallMotion \
@@ -33,17 +36,12 @@ xcodebuild -project WallMotion.xcodeproj -scheme WallMotion \
 
 ## GitHub Actions
 
-The workflow at `.github/workflows/ios.yml` runs a simulator build on pushes to `main` and `wallmotion/**`, pull requests, and manual dispatch. It uploads the simulator app as an Actions artifact. This is not a signed device IPA.
+The workflow builds for iOS Simulator and uploads a simulator app artifact. It does not produce an installable iPhone IPA.
 
-## Supabase setup
+## Supabase
 
-1. Create a Supabase project.
-2. Open the SQL Editor and run `supabase/schema.sql`.
-3. Add `SUPABASE_URL` and `SUPABASE_ANON_KEY` to the app's Info.plist build settings before enabling the remote feed.
-4. Keep the anon key subject to Supabase RLS; never put a service-role key in the iOS app.
+The optional public catalog uses `SUPABASE_URL` and `SUPABASE_ANON_KEY` Info.plist values. Never embed a service-role key in the iOS app. Run `supabase/schema.sql` in the Supabase SQL editor if using the remote catalog.
 
-The current starter has read-only catalog access. Authentication, media upload, publishing, moderation, likes, ratings, and comments are not implemented yet.
+## Important iOS wallpaper limitation
 
-## iOS wallpaper limitations
-
-iOS does not expose a public API that lets a normal third-party app silently install arbitrary MP4/GIF files as system wallpapers. WallMotion currently imports, previews (placeholder UI), and exports media using system facilities. It does not use private APIs or write into another app's private container. A future PosterBoard integration must be separately validated against the target iOS versions and the relevant project's license and security model.
+WallMotion can play animated videos inside the app and save the original video to Photos. iOS does not provide a public API for a third-party app to set an arbitrary MP4 or GIF directly as a moving Lock Screen wallpaper. Saving an MP4 to Photos does not convert it into a Live Photo. To set motion on the Lock Screen, the media must already be a valid Live Photo and the installed iOS version must support Live Photo wallpapers. This project does not use private APIs or claim to bypass that restriction.
