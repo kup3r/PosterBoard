@@ -6,6 +6,8 @@ struct PosterBoardView: View {
     @State private var packageURL: URL?
     @State private var packageEntries: [String] = []
     @State private var isImporting = false
+    @State private var isMediaImporting = false
+    @State private var isGenerating = false
     @State private var errorMessage: String?
     @State private var statusMessage: String?
 
@@ -19,14 +21,27 @@ struct PosterBoardView: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     Button {
-                        isImporting = true
+                        isMediaImporting = true
                     } label: {
-                        Label("Import .tendies file", systemImage: "square.and.arrow.down")
+                        Label("Create .tendies from video / GIF", systemImage: "film.stack")
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
+                    .disabled(isGenerating)
+
+                    Button {
+                        isImporting = true
+                    } label: {
+                        Label("Import existing .tendies", systemImage: "square.and.arrow.down")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
                 }
                 .padding(.vertical, 6)
+            }
+
+            if isGenerating {
+                Section { HStack { ProgressView(); Text("Creating PosterBoard package…").font(.footnote) } }
             }
 
             if let packageURL {
@@ -79,6 +94,12 @@ struct PosterBoardView: View {
         }
         .navigationTitle("PosterBoard")
         .fileImporter(
+            isPresented: $isMediaImporting,
+            allowedContentTypes: [.movie, .mpeg4Movie, .quickTimeMovie, .gif],
+            allowsMultipleSelection: false,
+            onCompletion: handleMediaImport
+        )
+        .fileImporter(
             isPresented: $isImporting,
             allowedContentTypes: [.data],
             allowsMultipleSelection: false,
@@ -95,6 +116,30 @@ struct PosterBoardView: View {
         .task {
             restoreSavedPackage()
         }
+    }
+
+    private func handleMediaImport(_ result: Result<[URL], Error>) {
+        do {
+            guard let source = try result.get().first else { return }
+            let didAccess = source.startAccessingSecurityScopedResource()
+            defer { if didAccess { source.stopAccessingSecurityScopedResource() } }
+            let ext = source.pathExtension.lowercased()
+            guard ["mov", "mp4", "m4v", "gif"].contains(ext) else { throw PosterBoardGeneratorError.unsupportedFile }
+            let temp = FileManager.default.temporaryDirectory.appending(path: "WallMotion-Input-\(UUID().uuidString).\(ext)")
+            try FileManager.default.copyItem(at: source, to: temp)
+            isGenerating = true
+            Task {
+                defer { isGenerating = false; try? FileManager.default.removeItem(at: temp) }
+                do {
+                    let generated = try await PosterBoardPackageGenerator.generate(from: temp)
+                    packageURL = generated.url
+                    if let archive = Archive(url: generated.url, accessMode: .read) {
+                        packageEntries = archive.map(\.path).sorted()
+                    }
+                    statusMessage = "Created \(generated.frameCount) frames (\(String(format: "%.1f", generated.duration)) sec). .tendies package ready; installation is separate."
+                } catch { errorMessage = error.localizedDescription }
+            }
+        } catch { errorMessage = error.localizedDescription }
     }
 
     private func handleImport(_ result: Result<[URL], Error>) {
