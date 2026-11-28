@@ -6,7 +6,7 @@ struct ContentView: View {
     @State private var searchText = ""
     @State private var selectedSort = "Recommended"
     @State private var selectedVideo: PhotosPickerItem?
-    @State private var importedVideoURL: URL?
+    @State private var importError: String?
     @State private var isLoading = false
 
     private let sortOptions = ["Recommended", "Trending", "Newest"]
@@ -19,12 +19,9 @@ struct ContentView: View {
             wallpaper.tags.contains { $0.localizedCaseInsensitiveContains(searchText) }
         }
         switch selectedSort {
-        case "Trending":
-            return filtered.sorted { $0.likes > $1.likes }
-        case "Newest":
-            return filtered.sorted { ($0.createdAt ?? .distantPast) > ($1.createdAt ?? .distantPast) }
-        default:
-            return filtered
+        case "Trending": return filtered.sorted { $0.likes > $1.likes }
+        case "Newest": return filtered.sorted { ($0.createdAt ?? .distantPast) > ($1.createdAt ?? .distantPast) }
+        default: return filtered
         }
     }
 
@@ -38,9 +35,7 @@ struct ContentView: View {
                     .pickerStyle(.segmented)
                     .padding(.horizontal)
 
-                    if isLoading {
-                        ProgressView().padding()
-                    }
+                    if isLoading { ProgressView().padding() }
 
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
                         ForEach(visibleWallpapers) { wallpaper in
@@ -65,6 +60,14 @@ struct ContentView: View {
                         .accessibilityLabel("Import a video")
                     }
                 }
+                .alert("Could not import video", isPresented: Binding(
+                    get: { importError != nil },
+                    set: { if !$0 { importError = nil } }
+                )) {
+                    Button("OK", role: .cancel) { importError = nil }
+                } message: {
+                    Text(importError ?? "Please try another video.")
+                }
                 .task {
                     isLoading = true
                     defer { isLoading = false }
@@ -73,26 +76,17 @@ struct ContentView: View {
                     }
                 }
                 .onChange(of: selectedVideo) { _, item in
-                    Task {
-                        guard let item,
-                              let data = try? await item.loadTransferable(type: Data.self) else { return }
-                        let url = FileManager.default.temporaryDirectory.appending(path: "wallmotion-import.mov")
-                        do {
-                            try data.write(to: url, options: .atomic)
-                            importedVideoURL = url
-                        } catch {
-                            importedVideoURL = nil
-                        }
-                    }
+                    guard let item else { return }
+                    Task { await importVideo(item) }
                 }
             }
             .tabItem { Label("Catalog", systemImage: "square.grid.2x2") }
 
             NavigationStack {
                 ContentUnavailableView(
-                    "Community",
+                    "Community feed is not connected yet",
                     systemImage: "person.3",
-                    description: Text("Publishing, likes, ratings and comments will be added in the next development stage.")
+                    description: Text("The catalog works locally and can load public Supabase wallpapers. Publishing, accounts, likes and comments need the backend setup.")
                 )
                 .navigationTitle("Community")
             }
@@ -100,18 +94,12 @@ struct ContentView: View {
 
             NavigationStack {
                 List {
-                    Section("Imported media") {
-                        if let importedVideoURL {
-                            ShareLink(item: importedVideoURL) {
-                                Label("Share imported video", systemImage: "square.and.arrow.up")
-                            }
-                        } else {
-                            Text("Import a video from the catalog tab.")
-                                .foregroundStyle(.secondary)
-                        }
+                    Section("Your library") {
+                        Text("\(wallpapers.filter { $0.mediaURL?.isFileURL == true }.count) imported videos")
                     }
                     Section("About") {
-                        Text("WallMotion — animated wallpaper discovery")
+                        LabeledContent("App", value: "WallMotion")
+                        LabeledContent("Version", value: "0.1.0")
                     }
                 }
                 .navigationTitle("Profile")
@@ -119,6 +107,39 @@ struct ContentView: View {
             .tabItem { Label("Profile", systemImage: "person.crop.circle") }
         }
     }
+
+    @MainActor
+    private func importVideo(_ item: PhotosPickerItem) async {
+        do {
+            guard let data = try await item.loadTransferable(type: Data.self), !data.isEmpty else {
+                throw ImportFailure.invalidData
+            }
+            let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+                .appending(path: "ImportedWallpapers", directoryHint: .isDirectory)
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let destination = directory.appending(path: UUID().uuidString).appendingPathExtension("mov")
+            try data.write(to: destination, options: .atomic)
+            let imported = Wallpaper(
+                id: UUID(),
+                title: "My video wallpaper",
+                category: "Imported",
+                tags: ["my video"],
+                mediaURL: destination,
+                likes: 0,
+                createdAt: .now
+            )
+            wallpapers.insert(imported, at: 0)
+            selectedSort = "Newest"
+        } catch {
+            importError = error.localizedDescription
+        }
+        selectedVideo = nil
+    }
+}
+
+private enum ImportFailure: LocalizedError {
+    case invalidData
+    var errorDescription: String? { "The selected video could not be read." }
 }
 
 private struct WallpaperTile: View {
@@ -130,20 +151,15 @@ private struct WallpaperTile: View {
                 .fill(LinearGradient(colors: [.indigo, .black, .purple], startPoint: .topLeading, endPoint: .bottomTrailing))
                 .frame(height: 190)
                 .overlay {
-                    Image(systemName: "play.circle.fill")
+                    Image(systemName: wallpaper.mediaURL == nil ? "sparkles" : "play.circle.fill")
                         .font(.largeTitle)
                         .foregroundStyle(.white.opacity(0.9))
                 }
-            Text(wallpaper.title)
-                .font(.headline)
-                .lineLimit(1)
+            Text(wallpaper.title).font(.headline).lineLimit(1)
             HStack {
-                Text(wallpaper.category)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Text(wallpaper.category).font(.caption).foregroundStyle(.secondary)
                 Spacer()
-                Label("\(wallpaper.likes)", systemImage: "heart")
-                    .font(.caption)
+                Label("\(wallpaper.likes)", systemImage: "heart").font(.caption)
             }
         }
     }
