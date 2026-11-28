@@ -108,6 +108,9 @@ struct ContentView: View {
             }
             .tabItem { Label("Controls", systemImage: "slider.horizontal.3") }
         }
+        // Keep the app canvas extending behind the status bar and home-indicator
+        // safe areas so the system areas inherit the app background instead of black.
+        .background(Color(uiColor: .systemBackground).ignoresSafeArea())
     }
 
     @MainActor
