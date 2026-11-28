@@ -31,3 +31,28 @@ jobs:
         with:
           name: WallMotion-simulator-app
           path: build/Build/Products/Debug-iphonesimulator/WallMotion.app
+
+  device-build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Build for physical iOS devices (unsigned)
+        run: |
+          xcodebuild \
+            -project WallMotion.xcodeproj \
+            -scheme WallMotion \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build-device \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Upload unsigned device app
+        uses: actions/upload-artifact@v4
+        with:
+          name: WallMotion-device-unsigned
+          path: build-device/Build/Products/Debug-iphoneos/WallMotion.app
