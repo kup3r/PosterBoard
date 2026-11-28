@@ -47,8 +47,8 @@ struct ContentView: View {
                     }
                     .padding()
                 }
-                .navigationTitle("Discover")
-                .searchable(text: $searchText, prompt: "Search wallpapers and tags")
+                .navigationTitle("Каталог")
+                .searchable(text: $searchText, prompt: "Поиск обоев и тегов")
                 .navigationDestination(for: Wallpaper.self) { wallpaper in
                     WallpaperDetailView(wallpaper: wallpaper)
                 }
@@ -57,16 +57,16 @@ struct ContentView: View {
                         PhotosPicker(selection: $selectedVideo, matching: .videos) {
                             Image(systemName: "plus")
                         }
-                        .accessibilityLabel("Import a video")
+                        .accessibilityLabel("Импортировать видео")
                     }
                 }
-                .alert("Could not import video", isPresented: Binding(
+                .alert("Не удалось импортировать видео", isPresented: Binding(
                     get: { importError != nil },
                     set: { if !$0 { importError = nil } }
                 )) {
                     Button("OK", role: .cancel) { importError = nil }
                 } message: {
-                    Text(importError ?? "Please try another video.")
+                    Text(importError ?? "Попробуй выбрать другое видео.")
                 }
                 .task {
                     isLoading = true
@@ -80,7 +80,7 @@ struct ContentView: View {
                     Task { await importVideo(item) }
                 }
             }
-            .tabItem { Label("Catalog", systemImage: "square.grid.2x2") }
+            .tabItem { Label("Каталог", systemImage: "square.grid.2x2") }
 
             NavigationStack {
                 List {
@@ -91,22 +91,22 @@ struct ContentView: View {
                             }
                         }
                         if wallpapers.allSatisfy({ $0.mediaURL?.isFileURL != true }) {
-                            Text("Videos you import will appear here.")
+                            Text("Здесь появятся выбранные видео.")
                                 .foregroundStyle(.secondary)
                         }
                     }
                 }
-                .navigationTitle("My wallpapers")
+                .navigationTitle("Мои обои")
                 .navigationDestination(for: Wallpaper.self) { wallpaper in
                     WallpaperDetailView(wallpaper: wallpaper)
                 }
             }
-            .tabItem { Label("Library", systemImage: "play.rectangle.on.rectangle") }
+            .tabItem { Label("Мои обои", systemImage: "play.rectangle.on.rectangle") }
 
             NavigationStack {
                 ConverterView()
             }
-            .tabItem { Label("Convert", systemImage: "arrow.trianglehead.2.clockwise") }
+            .tabItem { Label("Конвертер", systemImage: "arrow.trianglehead.2.clockwise") }
 
             NavigationStack {
                 List {
@@ -128,9 +128,9 @@ struct ContentView: View {
                         }
                     }
                 }
-                .navigationTitle("More")
+                .navigationTitle("Ещё")
             }
-            .tabItem { Label("More", systemImage: "ellipsis") }
+            .tabItem { Label("Ещё", systemImage: "ellipsis") }
         }
         .background(Color(uiColor: .systemBackground).ignoresSafeArea())
     }
@@ -166,7 +166,7 @@ struct ContentView: View {
 
 private enum ImportFailure: LocalizedError {
     case invalidData
-    var errorDescription: String? { "The selected video could not be read." }
+    var errorDescription: String? { "Не удалось прочитать выбранное видео." }
 }
 
 private struct WallpaperTile: View {
