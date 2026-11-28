@@ -104,12 +104,15 @@ struct ContentView: View {
             .tabItem { Label("Library", systemImage: "play.rectangle.on.rectangle") }
 
             NavigationStack {
+                WalletCardStudioView()
+            }
+            .tabItem { Label("Card Studio", systemImage: "creditcard") }
+
+            NavigationStack {
                 SafeControlsView()
             }
             .tabItem { Label("Controls", systemImage: "slider.horizontal.3") }
         }
-        // Keep the app canvas extending behind the status bar and home-indicator
-        // safe areas so the system areas inherit the app background instead of black.
         .background(Color(uiColor: .systemBackground).ignoresSafeArea())
     }
 
